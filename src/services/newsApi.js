@@ -1,14 +1,17 @@
-const API_KEY = import.meta.env.VITE_GNEWS_API_KEY;
 
-export const fetchNews =async (cat,keyword) => {
-  let api;
-if(keyword){
-   api=`https://gnews.io/api/v4/search?q=${keyword}&lang=en&max=10&apikey=${API_KEY}`;
-}else{
-  api=`https://gnews.io/api/v4/top-headlines?category=${cat}&lang=en&max=10&apikey=${API_KEY}`;
-}const response = await fetch(
-api
-);
-const data = await response.json();
-return (data.articles)?data.articles:[];
+export const fetchNews = async (cat, keyword) => {
+
+  let api = "/api/news";
+
+  if (keyword) {
+    api = `/api/news?keyword=${keyword}`;
+  } else if (cat) {
+    api = `/api/news?category=${cat}`;
+  }
+
+  const response = await fetch(api);
+
+  const data = await response.json();
+
+  return data.articles ? data.articles : [];
 };
