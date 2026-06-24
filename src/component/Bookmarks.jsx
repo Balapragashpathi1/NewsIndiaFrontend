@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import NewsCard from "./NewsCard";
+import { API_BASE_URL } from '../config';
 
 export default function BookMarks() {
   const [articles, setArticles] = useState([]);
@@ -13,7 +14,7 @@ export default function BookMarks() {
     try {
       setLoading(true);
       setError("");
-      const res = await axios.get("http://localhost:8080/api/bookmarks/get");
+      const res = await axios.get(`${API_BASE_URL}/api/bookmarks/get`);
       setArticles(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.log("Error fetching bookmarks:", err);
@@ -27,7 +28,7 @@ export default function BookMarks() {
     let active = true;
     const loadBookmarks = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/api/bookmarks/get");
+        const res = await axios.get(`${API_BASE_URL}/api/bookmarks/get`);
         if (active) {
           setArticles(Array.isArray(res.data) ? res.data : []);
         }

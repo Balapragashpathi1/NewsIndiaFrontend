@@ -2,6 +2,7 @@ import SearchBar from "./SearchBar";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_BASE_URL } from '../config';
 
 function Navbar({ sendData, setKeyword, keyWord, resetHome }) {
   const [bookmarksCount, setBookmarksCount] = useState(0);
@@ -14,7 +15,7 @@ function Navbar({ sendData, setKeyword, keyWord, resetHome }) {
   useEffect(() => {
     const fetchBookmarksCount = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/api/bookmarks/get");
+        const res = await axios.get(`${API_BASE_URL}/api/bookmarks/get`);
         setBookmarksCount(Array.isArray(res.data) ? res.data.length : 0);
       } catch (err) {
         console.log("Error fetching bookmarks count:", err);

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_BASE_URL } from '../config';
 
 function NewsCard({
   id,
@@ -47,7 +48,7 @@ function NewsCard({
   async function openArticle() {
     if (title && url) {
       try {
-        await axios.post("http://localhost:8080/api/history/add", historyArticle);
+        await axios.post(`${API_BASE_URL}/api/history/add`, historyArticle);
       } catch (err) {
         console.log("History error:", err);
       }
@@ -71,7 +72,7 @@ function NewsCard({
 
     if (isBookmarkPage && isBookmarked) {
       try {
-        await axios.delete(`http://localhost:8080/api/bookmarks/delete/${id}`);
+        await axios.delete(`${API_BASE_URL}/api/bookmarks/delete/${id}`);
         setIsBookmarked(false);
         showMessage("Removed from bookmarks");
         if (onBookmarkDeleted) onBookmarkDeleted();
@@ -81,7 +82,7 @@ function NewsCard({
       }
     } else if (!isBookmarkPage && !isBookmarked) {
       try {
-        await axios.post("http://localhost:8080/api/bookmarks/add", bookmarkArticle);
+        await axios.post(`${API_BASE_URL}/api/bookmarks/add`, bookmarkArticle);
         setIsBookmarked(true);
         showMessage("Added to bookmarks");
       } catch (err) {

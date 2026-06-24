@@ -1,9 +1,10 @@
 import axios from "axios";
+import { API_BASE_URL } from '../config';
 
 export const fetchNews = async (cat, keyword) => {
   const api = keyword
-    ? `http://localhost:8080/api/news/search?keyword=${keyword}`
-    : `http://localhost:8080/api/news?cat=${cat || "general"}`;
+    ? `${API_BASE_URL}/api/news/search?keyword=${keyword}`
+    : `${API_BASE_URL}/api/news?cat=${cat || "general"}`;
 
   try {
     const response = await axios.get(api);

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import Navbar from "./Navbar";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from '../config';
 
 export default function History() {
   const [articles, setArticles] = useState([]);
@@ -14,7 +15,7 @@ export default function History() {
     let active = true;
     const loadHistory = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/api/history/get");
+        const res = await axios.get(`${API_BASE_URL}/api/history/get`);
         if (active) {
           setArticles(Array.isArray(res.data) ? res.data : []);
         }
@@ -50,7 +51,7 @@ export default function History() {
     }
 
     try {
-      await axios.delete(`http://localhost:8080/api/history/delete/${articleId}`);
+      await axios.delete(`${API_BASE_URL}/api/history/delete/${articleId}`);
       setArticles((prev) => prev.filter((a) => a.id !== articleId));
       showToast("Removed from history");
     } catch (e) {
@@ -73,7 +74,7 @@ export default function History() {
               Back
             </button>
             <button className="history-clear-btn" onClick={() => {
-              axios.delete("http://localhost:8080/api/history/delete/all").then(() => {setArticles([])})}}>Clear History</button>
+              axios.delete(`${API_BASE_URL}/api/history/delete/all`).then(() => {setArticles([])})}}>Clear History</button>
           </div>
           <h1>Reading History</h1>
           <p className="history-subtitle">

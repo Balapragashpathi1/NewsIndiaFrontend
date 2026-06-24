@@ -4,6 +4,7 @@ import NewsList from '../component/NewsList';
 import { fetchNews } from '../services/newsApi';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 
 function Home() {
   const [keyWord, setKeyword] = useState("");
@@ -49,7 +50,7 @@ function Home() {
   useEffect(() => {
     async function fetchBookmarkedUrls() {
       try {
-        const res = await axios.get("http://localhost:8080/api/bookmarks/get");
+        const res = await axios.get(`${API_BASE_URL}/api/bookmarks/get`);
         const urls = res.data.map((item) => item.url);
         setBookmarkedUrls(urls);
       } catch (err) {
