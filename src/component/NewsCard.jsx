@@ -1,96 +1,146 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
-function NewsCard({ title, description, image, source, publishedAt, url, articles }) {
+function NewsCard({
+  id,
+  title,
+  description,
+  image,
+  source,
+  publishedAt,
+  url,
+  articles,
+  showBookmark = true,
+  isPreBookmarked = false,
+  onBookmarkDeleted = null,
+  isBookmarkPage = false,
+}) {
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
-
-  const existingBookmarks = JSON.parse(localStorage.getItem("bookmarks")) || [];
-  const alreadyBookmarked = existingBookmarks.some((item) => item.url === url);
-
-  const [isBookmarked, setIsBookmarked] = useState(alreadyBookmarked);
+  const [isBookmarked, setIsBookmarked] = useState(isPreBookmarked);
   const navigate = useNavigate();
+  const sourceName = source?.name || source || "Unknown";
 
-  function handleClick(event) {
-    event.stopPropagation();
-    setIsBookmarked(!isBookmarked);
+  const bookmarkArticle = {
+    title,
+    description: description || "",
+    image: image || "",
+    source: sourceName,
+    publishedAt: publishedAt || new Date().toISOString(),
+    url,
+  };
 
-    const article = {
-      title,
-      description,
-      image,
-      source,
-      publishedAt,
-      url,
-      articles,
-      content: articles?.content || ""
-    };
+  const historyArticle = {
+    title,
+    description: description || "",
+    source: sourceName,
+    url,
+  };
 
-    const currentBookmarks = JSON.parse(localStorage.getItem("bookmarks")) || [];
-    const alreadyExists = currentBookmarks.some((item) => item.url === article.url);
-
-    if (alreadyExists) {
-      const updatedBookmarks = currentBookmarks.filter((item) => item.url !== article.url);
-      localStorage.setItem("bookmarks", JSON.stringify(updatedBookmarks));
-      setPopupMessage("Removed from bookmarks");
-      setIsBookmarked(false);
-    } else {
-      currentBookmarks.push(article);
-      localStorage.setItem("bookmarks", JSON.stringify(currentBookmarks));
-      setPopupMessage("Added to bookmarks");
-      setIsBookmarked(true);
-    }
-    window.dispatchEvent(new Event('bookmarksUpdated'));
+  const showMessage = (message) => {
+    setPopupMessage(message);
     setShowPopup(true);
     setTimeout(() => setShowPopup(false), 2000);
+  };
+
+  async function openArticle() {
+    if (title && url) {
+      try {
+        await axios.post("http://localhost:8080/api/history/add", historyArticle);
+      } catch (err) {
+        console.log("History error:", err);
+      }
+    }
+
+    navigate("/news/id", { state: { articles } });
+  }
+
+  async function handleReadMore(e) {
+    e.stopPropagation();
+    await openArticle();
+  }
+
+  async function handleBookmarkClick(e) {
+    e.stopPropagation();
+
+    if (!title || !url) {
+      showMessage("Cannot bookmark: missing article data");
+      return;
+    }
+
+    if (isBookmarkPage && isBookmarked) {
+      try {
+        await axios.delete(`http://localhost:8080/api/bookmarks/delete/${id}`);
+        setIsBookmarked(false);
+        showMessage("Removed from bookmarks");
+        if (onBookmarkDeleted) onBookmarkDeleted();
+      } catch (err) {
+        console.log("Delete error:", err);
+        showMessage("Failed to remove bookmark");
+      }
+    } else if (!isBookmarkPage && !isBookmarked) {
+      try {
+        await axios.post("http://localhost:8080/api/bookmarks/add", bookmarkArticle);
+        setIsBookmarked(true);
+        showMessage("Added to bookmarks");
+      } catch (err) {
+        console.log("Bookmark error:", err);
+        showMessage("Failed to bookmark");
+      }
+    }
+
+    window.dispatchEvent(new Event("bookmarksUpdated"));
   }
 
   const defaultImage = "https://placehold.co/600x400/e2e8f0/475569?text=News";
 
   return (
     <>
-      {showPopup && (
-        <div className="bookmark-popup">
-          {popupMessage}
-        </div>
-      )}
+      {showPopup && <div className="bookmark-popup">{popupMessage}</div>}
 
-      <div className="news-card" onClick={() => navigate('/news/id', { state: { articles } })}>
-        <button className="bookmark-button" onClick={handleClick} aria-label="Bookmark article">
-          {isBookmarked ? "★" : "✩"}
-        </button>
+      <div className="news-card" onClick={openArticle}>
+        {showBookmark && (
+          <button
+            className="bookmark-button"
+            onClick={handleBookmarkClick}
+            aria-label="Bookmark article"
+            disabled={!isBookmarkPage && isBookmarked}
+            title={!isBookmarkPage && isBookmarked ? "Remove from Bookmarks page" : "Bookmark article"}
+          >
+            {isBookmarked ? "★" : "✩"}
+          </button>
+        )}
+
         <div className="news-card-image">
-          <img 
-            src={image || defaultImage} 
-            alt={title} 
+          <img
+            src={image || defaultImage}
+            alt={title}
             onError={(e) => {
               e.target.onerror = null;
               e.target.src = defaultImage;
-            }} 
+            }}
           />
         </div>
+
         <div className="news-card-content">
           <h3 className="news-title">{title}</h3>
           <p className="news-description">{description}</p>
           <div className="news-meta">
-            {source && source.name && (
-              <span className="news-source">{source.name}</span>
-            )}
+            <span className="news-source">{sourceName}</span>
             {publishedAt && (
               <span className="news-date">
-                {new Date(publishedAt).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric'
+                {new Date(publishedAt).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
                 })}
               </span>
             )}
           </div>
         </div>
-        <button className="read-more-button" onClick={(e) => {
-          e.stopPropagation();
-          navigate('/news/id', { state: { articles } });
-        }}>
+
+        <button className="read-more-button" onClick={handleReadMore}>
           Read More
         </button>
       </div>

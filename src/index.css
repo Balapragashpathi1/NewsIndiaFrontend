@@ -1,13 +1,26 @@
-/* Reset and base styles */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-/* CSS Variables for theming */
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
 :root {
-  /* Light theme colors */
   --bg-primary: #f8f9fa;
   --bg-secondary: #ffffff;
   --bg-subtle: #f0f2f5;
@@ -25,7 +38,6 @@
   --button-gradient-hover: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
 }
 
-/* Dark theme */
 body.dark-mode {
   --bg-primary: #0f172a;
   --bg-secondary: #1e293b;
@@ -58,7 +70,6 @@ body.dark-mode {
   background-attachment: fixed;
 }
 
-/* Theme toggle button */
 .theme-toggle {
   background: none;
   border: none;

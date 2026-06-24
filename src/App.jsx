@@ -1,12 +1,10 @@
 import { useEffect } from 'react';
 import './App.css'
 import Home from './pages/Home'
-import Navbar from './component/Navbar'
-import NewsList from './component/NewsList'
 import { BrowserRouter as Router,Routes,Route } from 'react-router-dom';
 import NewsDetails from './component/NewsDetails';
 import BookMarks from './component/Bookmarks';
-
+import History from './component/History';
 function App() {
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
@@ -26,6 +24,7 @@ function App() {
             <Route path='/' element={<Home />} />
             <Route path='/bookmarks' element={<BookMarks />} />
             <Route path='/news/:id' element={<NewsDetails />} />
+            <Route path='/history' element={<History />} />
           </Routes>
         </Router>
       </div>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 export default function SearchBar({ sendData, setKeyword, keyWord }) {
   const [value, setValue] = useState("");
 
